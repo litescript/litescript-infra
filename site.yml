@@ -9,8 +9,24 @@
         state: directory
         mode: '0755'
 
-    - name: Ensure hello.txt is present with correct contents and mode
-      ansible.builtin.copy:
-        content: 'Hello from {{ project_name }}!'
+    - name: Template a file to /tmp/litescript/hello.txt
+      ansible.builtin.template:
+        src: ./templates/hello.txt.j2
         dest: "{{ project_dir }}/hello.txt"
         mode: '0644'
+      notify: Report configuration change
+
+    - name: Identify Arch-based systems
+      ansible.builtin.debug:
+        msg: "This machine belongs to the Arch family."
+      when: ansible_facts['os_family'] == 'Archlinux'
+
+    - name: Identify Debian-based systems
+      ansible.builtin.debug:
+        msg: "This machine belongs to the Debian family."
+      when: ansible_facts['os_family'] == 'Debian'
+
+  handlers:
+    - name: Report configuration change
+      ansible.builtin.debug:
+        msg: "Configuration changed! A service would reload now."
