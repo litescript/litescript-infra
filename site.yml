@@ -5,12 +5,12 @@
   tasks:
     - name: Ensure test directory exists
       ansible.builtin.file:
-        path: /tmp/litescript
+        path: "{{ project_dir }}"
         state: directory
         mode: '0755'
 
     - name: Ensure hello.txt is present with correct contents and mode
       ansible.builtin.copy:
-        content: 'Hello from Litescript!'
-        dest: /tmp/litescript/hello.txt
+        content: 'Hello from {{ project_name }}!'
+        dest: "{{ project_dir }}/hello.txt"
         mode: '0644'
