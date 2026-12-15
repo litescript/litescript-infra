@@ -5,6 +5,20 @@
     system: true
     state: present
 
+- name: Retrieve Uptime Kuma service group information
+  ansible.builtin.getent:
+    database: group
+    key: "{{ uptime_kuma_group }}"
+
+- name: Permit Uptime Kuma to use unprivileged ICMP sockets
+  ansible.posix.sysctl:
+    name: net.ipv4.ping_group_range
+    value: "{{ ansible_facts.getent_group[uptime_kuma_group][1] }} {{ ansible_facts.getent_group[uptime_kuma_group][1] }}"
+    sysctl_file: /etc/sysctl.d/90-uptime-kuma.conf
+    sysctl_set: true
+    state: present
+    reload: true
+
 - name: Ensure Uptime Kuma service account exists
   ansible.builtin.user:
     name: "{{ uptime_kuma_user }}"
