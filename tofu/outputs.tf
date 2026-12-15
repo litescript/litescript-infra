@@ -1,0 +1,9 @@
+output "sentinel_ipv4" {
+  description = "Sentinel's IPv4 address"
+  value       = proxmox_virtual_environment_container.sentinel.ipv4["eth0"]
+}
+
+output "sentinel_mac" {
+  description = "Sentinel's MAC address"
+  value       = proxmox_virtual_environment_container.sentinel.network_interface[0].mac_address
+}

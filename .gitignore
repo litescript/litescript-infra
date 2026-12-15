@@ -29,3 +29,10 @@ crash.*.log
 # Editor artifacts
 *.swp
 *.swo
+
+# Private environment configuration
+/ansible/inventory.ini
+/ansible/group_vars/monitoring.yml
+
+# Private operational documentation
+/docs/private/

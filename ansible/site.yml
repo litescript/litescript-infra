@@ -30,3 +30,9 @@
     - name: Report configuration change
       ansible.builtin.debug:
         msg: "Configuration changed! A service would reload now."
+
+- name: Configure monitoring infrastructure
+  hosts: monitoring
+
+  roles:
+    - uptime_kuma
