@@ -1,0 +1,40 @@
+---
+- name: Check for successful installation marker
+  ansible.builtin.stat:
+    path: "{{ uptime_kuma_install_marker }}"
+  register: uptime_kuma_marker
+
+- name: Read installed application revision
+  ansible.builtin.slurp:
+    src: "{{ uptime_kuma_install_marker }}"
+  register: uptime_kuma_installed_revision
+  when: uptime_kuma_marker.stat.exists
+
+- name: Install Uptime Kuma application
+  when: >-
+    not uptime_kuma_marker.stat.exists or
+    (uptime_kuma_installed_revision.content | b64decode | trim)
+    != uptime_kuma_checkout.after
+  block:
+    - name: Install production npm dependencies
+      ansible.builtin.command:
+        cmd: npm ci --omit dev --no-audit
+        chdir: "{{ uptime_kuma_install_dir }}"
+      become: true
+      become_user: "{{ uptime_kuma_user }}"
+
+    - name: Download prebuilt frontend assets
+      ansible.builtin.command:
+        cmd: npm run download-dist
+        chdir: "{{ uptime_kuma_install_dir }}"
+      become: true
+      become_user: "{{ uptime_kuma_user }}"
+
+    - name: Record successfully installed revision
+      ansible.builtin.copy:
+        content: "{{ uptime_kuma_checkout.after }}\n"
+        dest: "{{ uptime_kuma_install_marker }}"
+        owner: root
+        group: root
+        mode: '0644'
+      notify: Restart Uptime Kuma

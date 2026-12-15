@@ -7,6 +7,21 @@
       - git
       - ca-certificates
       - curl
+      - python3-debian
+      - acl
+      - sudo
     state: present
     update_cache: true
     cache_valid_time: 3600
+
+- name: Configure Node.js runtime
+  ansible.builtin.import_tasks: nodejs.yml
+
+- name: Configure Uptime Kuma application
+  ansible.builtin.import_tasks: application.yml
+
+- name: Install Uptime Kuma
+  ansible.builtin.import_tasks: install.yml
+
+- name: Configure Uptime Kuma service
+  ansible.builtin.import_tasks: service.yml

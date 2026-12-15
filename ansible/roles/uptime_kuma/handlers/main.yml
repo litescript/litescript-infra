@@ -1,3 +1,8 @@
 #SPDX-License-Identifier: MIT-0
 ---
 # handlers file for roles/uptime_kuma
+- name: Restart Uptime Kuma
+  ansible.builtin.systemd_service:
+    name: uptime-kuma.service
+    daemon_reload: true
+    state: restarted

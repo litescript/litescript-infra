@@ -1,0 +1,19 @@
+[Unit]
+Description=Uptime Kuma Monitoring Service
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User={{ uptime_kuma_user }}
+Group={{ uptime_kuma_group }}
+WorkingDirectory={{ uptime_kuma_install_dir }}
+ExecStart=/usr/bin/node server/server.js
+Environment=NODE_ENV=production
+Environment=UPTIME_KUMA_PORT={{ uptime_kuma_port }}
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+
+[Install]
+WantedBy=multi-user.target
