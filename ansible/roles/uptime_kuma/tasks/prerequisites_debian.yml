@@ -1,0 +1,13 @@
+---
+- name: Install baseline application dependencies
+  ansible.builtin.apt:
+    name:
+      - git
+      - ca-certificates
+      - curl
+      - python3-debian
+      - acl
+      - sudo
+    state: present
+    update_cache: true
+    cache_valid_time: 3600

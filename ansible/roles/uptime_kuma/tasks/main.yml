@@ -1,18 +1,7 @@
 #SPDX-License-Identifier: MIT-0
 ---
-# tasks file for roles/uptime_kuma
-- name: Install baseline application dependencies
-  ansible.builtin.apt:
-    name:
-      - git
-      - ca-certificates
-      - curl
-      - python3-debian
-      - acl
-      - sudo
-    state: present
-    update_cache: true
-    cache_valid_time: 3600
+- name: Install application prerequisites
+  ansible.builtin.import_tasks: prerequisites.yml
 
 - name: Configure Node.js runtime
   ansible.builtin.import_tasks: nodejs.yml
