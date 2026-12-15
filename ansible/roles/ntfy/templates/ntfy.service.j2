@@ -1,0 +1,23 @@
+[Unit]
+Description=ntfy Notification Server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User={{ ntfy_user }}
+Group={{ ntfy_group }}
+WorkingDirectory={{ ntfy_data_dir }}
+ExecStart={{ ntfy_binary_path }} serve --config {{ ntfy_config_dir }}/server.yml
+
+Restart=on-failure
+RestartSec=5
+
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths={{ ntfy_data_dir }}
+
+[Install]
+WantedBy=multi-user.target

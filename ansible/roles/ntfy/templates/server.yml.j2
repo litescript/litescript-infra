@@ -1,0 +1,12 @@
+# Managed by Ansible
+
+base-url: "{{ ntfy_base_url }}"
+listen-http: "{{ ntfy_listen_address }}"
+
+cache-file: "{{ ntfy_data_dir }}/cache.db"
+auth-file: "{{ ntfy_data_dir }}/auth.db"
+auth-default-access: "deny-all"
+
+behind-proxy: true
+
+upstream-base-url: "https://ntfy.sh"

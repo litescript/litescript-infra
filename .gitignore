@@ -36,3 +36,4 @@ crash.*.log
 
 # Private operational documentation
 /docs/private/
+/ansible/group_vars/vps.yml

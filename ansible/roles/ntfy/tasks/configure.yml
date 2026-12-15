@@ -1,0 +1,41 @@
+---
+- name: Ensure ntfy service group exists
+  ansible.builtin.group:
+    name: "{{ ntfy_group }}"
+    system: true
+    state: present
+
+- name: Ensure ntfy service account exists
+  ansible.builtin.user:
+    name: "{{ ntfy_user }}"
+    group: "{{ ntfy_group }}"
+    system: true
+    shell: /sbin/nologin
+    home: "{{ ntfy_data_dir }}"
+    create_home: false
+    state: present
+
+- name: Ensure ntfy configuration directory exists
+  ansible.builtin.file:
+    path: "{{ ntfy_config_dir }}"
+    state: directory
+    owner: root
+    group: "{{ ntfy_group }}"
+    mode: '0750'
+
+- name: Ensure ntfy persistent data directory exists
+  ansible.builtin.file:
+    path: "{{ ntfy_data_dir }}"
+    state: directory
+    owner: "{{ ntfy_user }}"
+    group: "{{ ntfy_group }}"
+    mode: '0750'
+
+- name: Deploy ntfy server configuration
+  ansible.builtin.template:
+    src: server.yml.j2
+    dest: "{{ ntfy_config_dir }}/server.yml"
+    owner: root
+    group: "{{ ntfy_group }}"
+    mode: '0640'
+  notify: Restart ntfy

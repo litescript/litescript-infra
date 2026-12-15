@@ -1,0 +1,11 @@
+#SPDX-License-Identifier: MIT-0
+---
+# tasks file for roles/ntfy
+- name: Install ntfy
+  ansible.builtin.import_tasks: install.yml
+
+- name: Configure ntfy
+  ansible.builtin.import_tasks: configure.yml
+
+- name: Manage ntfy service
+  ansible.builtin.import_tasks: service.yml

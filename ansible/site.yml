@@ -36,3 +36,8 @@
 
   roles:
     - uptime_kuma
+
+- name: Configure VPS notification infrastructure
+  hosts: vps
+  roles:
+    - ntfy

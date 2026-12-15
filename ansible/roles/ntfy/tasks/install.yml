@@ -1,0 +1,46 @@
+---
+- name: Ensure ntfy download directory exists
+  ansible.builtin.file:
+    path: "{{ ntfy_download_dir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+
+- name: Download and verify pinned ntfy release
+  ansible.builtin.get_url:
+    url: "{{ ntfy_download_url }}"
+    dest: "{{ ntfy_download_dir }}/{{ ntfy_archive_name }}.tar.gz"
+    checksum: "{{ ntfy_checksum }}"
+    owner: root
+    group: root
+    mode: '0644'
+
+- name: Extract ntfy release archive
+  ansible.builtin.unarchive:
+    src: "{{ ntfy_download_dir }}/{{ ntfy_archive_name }}.tar.gz"
+    dest: "{{ ntfy_download_dir }}"
+    remote_src: true
+
+- name: Install ntfy binary
+  ansible.builtin.copy:
+    src: "{{ ntfy_download_dir }}/{{ ntfy_archive_name }}/ntfy"
+    dest: "{{ ntfy_binary_path }}"
+    remote_src: true
+    owner: root
+    group: root
+    mode: '0755'
+  notify: Restart ntfy
+
+- name: Verify installed ntfy version
+  ansible.builtin.command:
+    cmd: "{{ ntfy_binary_path }} --version"
+  register: ntfy_installed_version
+  changed_when: false
+
+- name: Validate installed ntfy version
+  ansible.builtin.assert:
+    that:
+      - ntfy_version in ntfy_installed_version.stdout
+    success_msg: "{{ ntfy_installed_version.stdout }}"
+    fail_msg: "Unexpected ntfy version installed"

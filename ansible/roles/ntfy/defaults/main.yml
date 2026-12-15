@@ -1,0 +1,20 @@
+#SPDX-License-Identifier: MIT-0
+---
+# defaults file for roles/ntfy
+ntfy_version: "2.38.4"
+ntfy_arch: amd64
+
+ntfy_archive_name: "ntfy_{{ ntfy_version }}_linux_{{ ntfy_arch }}"
+ntfy_download_url: "https://github.com/binwiederhier/ntfy/releases/download/v{{ ntfy_version }}/{{ ntfy_archive_name }}.tar.gz"
+ntfy_checksum: "sha256:067d17fda524519d44ed7b416739ee0e91ee6e6f35f1f403d66d0f9b42947ebe"
+
+ntfy_user: ntfy
+ntfy_group: ntfy
+
+ntfy_binary_path: /usr/local/bin/ntfy
+ntfy_config_dir: /etc/ntfy
+ntfy_data_dir: /var/lib/ntfy
+ntfy_download_dir: /var/cache/ntfy
+
+ntfy_listen_address: "127.0.0.1:2586"
+ntfy_base_url: "https://ntfy.example.com"
