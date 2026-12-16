@@ -35,14 +35,60 @@ Sentinel is a dedicated infrastructure monitoring container.
 - Separation of code, configuration, credentials, and state
 - Reproducible deployments
 
+## Distributed monitoring
+
+The monitoring infrastructure consists of two observers:
+
+- Sentinel: internal infrastructure monitoring.
+- Watchtower: external observation and heartbeat monitoring.
+
+Both observers use the same Ansible-managed Uptime Kuma
+role, with distribution-specific runtime installation
+and configurable network binding.
+
+Sentinel reports its availability to Watchtower through
+a restricted HTTPS push endpoint using a systemd timer.
+
+### Security boundaries
+
+- External monitoring administration is accessible
+  through SSH port forwarding.
+- Public heartbeat ingress permits only the push endpoint.
+- Heartbeat credentials are retrieved from an encrypted
+  password store during Ansible execution.
+- Each observer has independently revocable notification
+  credentials.
+
+### Known limitations
+
+- Watchtower and the notification server share a failure
+  domain.
+- Heartbeats verify HTTP responsiveness, not internal
+  monitoring scheduler health.
+- Monitor definitions and notification accounts are
+  currently configured manually.
+- Reverse proxy configuration remains manually managed.
+- Persistent application backups and restore procedures
+  are pending.
+- Red Hat prerequisites are validated rather than
+  automatically installed.
+
 ## Roadmap
 
 - [x] OpenTofu provisioning
 - [x] Ansible inventory and connectivity
 - [x] Configuration management role scaffolding
 - [x] Initial idempotency verification
-- [ ] Uptime Kuma deployment
-- [ ] Internal service monitoring
+- [x] Uptime Kuma deployment
+- [x] Internal service monitoring (Sentinel)
+- [x] Authenticated notification infrastructure (ntfy)
+- [x] Cross-distribution configuration management
+- [x] External monitoring (Watchtower)
+- [x] Authenticated observer heartbeats
+- [x] Failure detection and recovery verification
 - [ ] Application data backup and restoration
-- [ ] External monitoring
+- [ ] Infrastructure state backup and restoration
+- [ ] Declarative monitor configuration
 - [ ] Status API integration
+- [ ] Maintenance state management
+- [ ] Family portal status indicators

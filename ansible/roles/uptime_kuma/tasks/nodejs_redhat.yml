@@ -1,0 +1,41 @@
+---
+- name: Ensure Node.js runtime directories exist
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+  loop:
+    - "{{ uptime_kuma_nodejs_install_root }}"
+    - "{{ uptime_kuma_nodejs_download_dir }}"
+
+- name: Download and verify pinned Node.js release
+  ansible.builtin.get_url:
+    url: "{{ uptime_kuma_nodejs_download_url }}"
+    dest: "{{ uptime_kuma_nodejs_download_dir }}/{{ uptime_kuma_nodejs_archive }}.tar.xz"
+    checksum: "{{ uptime_kuma_nodejs_checksum }}"
+    owner: root
+    group: root
+    mode: '0644'
+
+- name: Extract isolated Node.js runtime
+  ansible.builtin.unarchive:
+    src: "{{ uptime_kuma_nodejs_download_dir }}/{{ uptime_kuma_nodejs_archive }}.tar.xz"
+    dest: "{{ uptime_kuma_nodejs_install_root }}"
+    remote_src: true
+    owner: root
+    group: root
+
+- name: Verify isolated Node.js version
+  ansible.builtin.command:
+    cmd: "{{ uptime_kuma_nodejs_bin_dir }}/node --version"
+  register: uptime_kuma_isolated_node_version
+  changed_when: false
+
+- name: Validate isolated Node.js version
+  ansible.builtin.assert:
+    that:
+      - uptime_kuma_isolated_node_version.stdout == ('v' ~ uptime_kuma_nodejs_version)
+    fail_msg: "Unexpected isolated Node.js version"
+    success_msg: "Node.js {{ uptime_kuma_isolated_node_version.stdout }} installed successfully"

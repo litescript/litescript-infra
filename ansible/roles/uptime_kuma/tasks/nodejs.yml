@@ -2,3 +2,7 @@
 - name: Configure Debian Node.js runtime
   ansible.builtin.import_tasks: nodejs_debian.yml
   when: ansible_facts.os_family == "Debian"
+
+- name: Configure isolated Red Hat Node.js runtime
+  ansible.builtin.import_tasks: nodejs_redhat.yml
+  when: ansible_facts.os_family == "RedHat"

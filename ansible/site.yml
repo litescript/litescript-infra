@@ -33,11 +33,12 @@
 
 - name: Configure monitoring infrastructure
   hosts: monitoring
-
   roles:
     - uptime_kuma
+    - sentinel_heartbeat
 
 - name: Configure VPS notification infrastructure
   hosts: vps
   roles:
     - ntfy
+    - uptime_kuma

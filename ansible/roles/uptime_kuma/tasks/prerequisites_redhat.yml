@@ -1,0 +1,26 @@
+---
+- name: Verify required RPM packages are installed
+  ansible.builtin.command:
+    argv:
+      - rpm
+      - -q
+      - git
+      - ca-certificates
+      - curl
+      - acl
+      - sudo
+      - tar
+      - xz
+      - iputils
+  register: uptime_kuma_rpm_dependencies
+  changed_when: false
+  failed_when: false
+
+- name: Validate application prerequisites
+  ansible.builtin.assert:
+    that:
+      - uptime_kuma_rpm_dependencies.rc == 0
+    fail_msg: >-
+      Missing required RPM packages:
+      {{ uptime_kuma_rpm_dependencies.stdout }}
+    success_msg: All required RPM packages are installed

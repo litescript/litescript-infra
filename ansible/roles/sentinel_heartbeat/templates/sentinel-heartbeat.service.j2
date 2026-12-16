@@ -1,0 +1,15 @@
+[Unit]
+Description=Report Sentinel availability to Watchtower
+After=network-online.target uptime-kuma.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=sentinel-heartbeat
+Group=sentinel-heartbeat
+ExecStart={{ sentinel_heartbeat_script_path }}
+TimeoutStartSec=20
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true

@@ -8,9 +8,13 @@ Type=simple
 User={{ uptime_kuma_user }}
 Group={{ uptime_kuma_group }}
 WorkingDirectory={{ uptime_kuma_install_dir }}
-ExecStart=/usr/bin/node server/server.js
+ExecStart={{ uptime_kuma_nodejs_bin_dir }}/node server/server.js
+
 Environment=NODE_ENV=production
 Environment=UPTIME_KUMA_PORT={{ uptime_kuma_port }}
+Environment=UPTIME_KUMA_HOST={{ uptime_kuma_listen_address }}
+Environment=PATH={{ uptime_kuma_nodejs_bin_dir }}:/usr/local/bin:/usr/bin:/bin
+
 Restart=on-failure
 RestartSec=5
 NoNewPrivileges=true

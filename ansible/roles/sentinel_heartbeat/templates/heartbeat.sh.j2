@@ -1,0 +1,22 @@
+#!/bin/bash
+
+set -euo pipefail
+
+# Verify local monitoring service availability.
+/usr/bin/curl \
+    --fail \
+    --silent \
+    --show-error \
+    --location \
+    --max-redirs 3 \
+    --max-time 5 \
+    --output /dev/null \
+    "{{ sentinel_heartbeat_local_url }}"
+
+# Report successful observation to Watchtower.
+/usr/bin/curl \
+    --config "{{ sentinel_heartbeat_config_dir }}/push.conf" \
+    --fail \
+    --silent \
+    --max-time 10 \
+    --output /dev/null

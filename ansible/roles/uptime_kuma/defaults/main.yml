@@ -9,3 +9,19 @@ uptime_kuma_group: uptime-kuma
 uptime_kuma_port: 3001
 uptime_kuma_home_dir: /var/lib/uptime-kuma
 uptime_kuma_install_marker: "{{ uptime_kuma_home_dir }}/.installed-revision"
+uptime_kuma_manage_ping_group_range: true
+uptime_kuma_listen_address: "0.0.0.0"
+
+# Node.js runtime configuration
+uptime_kuma_nodejs_version: "22.24.0"
+uptime_kuma_nodejs_arch: x64
+
+uptime_kuma_nodejs_archive: "node-v{{ uptime_kuma_nodejs_version }}-linux-{{ uptime_kuma_nodejs_arch }}"
+
+uptime_kuma_nodejs_download_url: "https://nodejs.org/dist/v{{ uptime_kuma_nodejs_version }}/{{ uptime_kuma_nodejs_archive }}.tar.xz"
+
+uptime_kuma_nodejs_install_root: /opt/nodejs
+uptime_kuma_nodejs_download_dir: /var/cache/nodejs
+
+uptime_kuma_nodejs_bin_dir: /usr/bin
+uptime_kuma_nodejs_checksum: "sha256:d97f6cf3dcda8aac8401ffc168b0e6b6debb387a10816752e40e4bc88de33fa2"

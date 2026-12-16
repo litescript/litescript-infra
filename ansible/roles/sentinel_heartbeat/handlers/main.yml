@@ -1,0 +1,8 @@
+#SPDX-License-Identifier: MIT-0
+---
+# handlers file for roles/sentinel_heartbeat
+- name: Restart Sentinel heartbeat timer
+  ansible.builtin.systemd_service:
+    name: sentinel-heartbeat.timer
+    daemon_reload: true
+    state: restarted

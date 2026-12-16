@@ -1,0 +1,8 @@
+#SPDX-License-Identifier: MIT-0
+---
+# defaults file for roles/sentinel_heartbeat
+sentinel_heartbeat_interval: 30
+sentinel_heartbeat_local_url: "http://127.0.0.1:3001/"
+sentinel_heartbeat_base_url: "https://heartbeat.example.com"
+sentinel_heartbeat_config_dir: /etc/sentinel-heartbeat
+sentinel_heartbeat_script_path: /usr/local/bin/sentinel-heartbeat

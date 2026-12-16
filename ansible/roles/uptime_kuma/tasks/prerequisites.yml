@@ -2,3 +2,7 @@
 - name: Install Debian application prerequisites
   ansible.builtin.import_tasks: prerequisites_debian.yml
   when: ansible_facts.os_family == "Debian"
+
+- name: Verify Red Hat application prerequisites
+  ansible.builtin.import_tasks: prerequisites_redhat.yml
+  when: ansible_facts.os_family == "RedHat"

@@ -1,0 +1,11 @@
+[Unit]
+Description=Schedule Sentinel availability heartbeats
+
+[Timer]
+OnBootSec=30s
+OnUnitActiveSec={{ sentinel_heartbeat_interval }}s
+AccuracySec=1s
+Unit=sentinel-heartbeat.service
+
+[Install]
+WantedBy=timers.target
