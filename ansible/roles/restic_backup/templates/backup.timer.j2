@@ -1,0 +1,11 @@
+[Unit]
+Description=Scheduled Restic backup - {{ item.name }}
+
+[Timer]
+OnCalendar={{ item.schedule }}
+Persistent=true
+AccuracySec=1min
+Unit=restic-backup-{{ item.name }}.service
+
+[Install]
+WantedBy=timers.target

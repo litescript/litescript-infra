@@ -1,0 +1,10 @@
+#SPDX-License-Identifier: MIT-0
+---
+# defaults file for ansible/roles/restic_backup
+restic_backup_user: root
+restic_backup_binary: /usr/bin/restic
+
+restic_backup_config_dir: /etc/restic-backup
+restic_backup_script_dir: /usr/local/lib/restic-backup
+
+restic_backup_jobs: []

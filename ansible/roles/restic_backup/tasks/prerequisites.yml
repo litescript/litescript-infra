@@ -1,0 +1,24 @@
+---
+- name: Verify backup execution user exists
+  ansible.builtin.getent:
+    database: passwd
+    key: "{{ restic_backup_user }}"
+
+- name: Verify Restic is available
+  ansible.builtin.command:
+    argv:
+      - "{{ restic_backup_binary }}"
+      - version
+  register: restic_backup_version
+  changed_when: false
+
+- name: Create backup configuration directories
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+  loop:
+    - "{{ restic_backup_config_dir }}"
+    - "{{ restic_backup_script_dir }}"

@@ -1,0 +1,15 @@
+---
+- name: Deploy backup systemd services
+  ansible.builtin.template:
+    src: backup.service.j2
+    dest: "/etc/systemd/system/restic-backup-{{ item.name }}.service"
+    owner: root
+    group: root
+    mode: '0644'
+  loop: "{{ restic_backup_jobs }}"
+  loop_control:
+    label: "{{ item.name }}"
+  notify: Reload systemd
+
+- name: Apply pending systemd changes
+  ansible.builtin.meta: flush_handlers

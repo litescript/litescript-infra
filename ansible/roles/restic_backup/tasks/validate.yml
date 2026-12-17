@@ -1,0 +1,35 @@
+---
+- name: Validate backup job configuration
+  ansible.builtin.assert:
+    that:
+      - item.name is match('^[a-z0-9][a-z0-9_-]*$')
+      - item.backend in ['local', 's3']
+      - item.repository | length > 0
+      - item.password_credential | length > 0
+      - item.include_file | length > 0
+      - item.exclude_file | length > 0
+      - item.schedule | length > 0
+      - item.timer_enabled is boolean
+    fail_msg: "Invalid backup job configuration: {{ item.name }}"
+  loop: "{{ restic_backup_jobs }}"
+  loop_control:
+    label: "{{ item.name }}"
+
+- name: Ensure backup job names are unique
+  ansible.builtin.assert:
+    that:
+      - >
+        (restic_backup_jobs | map(attribute='name') | list | unique | length)
+        == (restic_backup_jobs | length)
+    fail_msg: "Backup job names must be unique."
+
+- name: Validate S3 credential references
+  ansible.builtin.assert:
+    that:
+      - item.access_key_credential | default('') | length > 0
+      - item.secret_key_credential | default('') | length > 0
+    fail_msg: "Missing S3 credential references for {{ item.name }}"
+  loop: "{{ restic_backup_jobs }}"
+  loop_control:
+    label: "{{ item.name }}"
+  when: item.backend == 's3'

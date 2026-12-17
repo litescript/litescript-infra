@@ -1,0 +1,28 @@
+[Unit]
+Description=Restic backup - {{ item.name }}
+Wants=network-online.target
+After=network-online.target
+{% if item.required_mount is defined %}
+RequiresMountsFor={{ item.required_mount.path }}
+{% endif %}
+
+[Service]
+Type=oneshot
+User={{ restic_backup_user }}
+
+LoadCredentialEncrypted={{ item.password_credential }}
+{% if item.backend == 's3' %}
+LoadCredentialEncrypted={{ item.access_key_credential }}
+LoadCredentialEncrypted={{ item.secret_key_credential }}
+{% endif %}
+
+ExecStart={{ restic_backup_script_dir }}/{{ item.name }}.sh
+
+TimeoutStartSec=2h
+Nice=10
+IOSchedulingClass=best-effort
+IOSchedulingPriority=6
+
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true

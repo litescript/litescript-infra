@@ -1,0 +1,5 @@
+/home/backupuser/Documents
+/home/backupuser/Projects
+/home/backupuser/Pictures
+/home/backupuser/.config
+/home/backupuser/.ssh

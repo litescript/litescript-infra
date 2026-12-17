@@ -42,3 +42,9 @@
   roles:
     - ntfy
     - uptime_kuma
+
+- name: Configure workstation backup infrastructure
+  hosts: workstations
+  become: true
+  roles:
+    - restic_backup

@@ -1,0 +1,20 @@
+#SPDX-License-Identifier: MIT-0
+---
+# tasks file for ansible/roles/restic_backup
+- name: Validate backup configuration
+  ansible.builtin.import_tasks: validate.yml
+
+- name: Establish backup prerequisites
+  ansible.builtin.import_tasks: prerequisites.yml
+
+- name: Deploy backup policies
+  ansible.builtin.import_tasks: policies.yml
+
+- name: Deploy backup execution scripts
+  ansible.builtin.import_tasks: scripts.yml
+
+- name: Deploy backup services
+  ansible.builtin.import_tasks: services.yml
+
+- name: Deploy backup timers
+  ansible.builtin.import_tasks: timers.yml

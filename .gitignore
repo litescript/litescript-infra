@@ -32,8 +32,16 @@ crash.*.log
 
 # Private environment configuration
 /ansible/inventory.ini
-/ansible/group_vars/monitoring.yml
+/ansible/host_vars/*
+!/ansible/host_vars/*.example.yml
+/ansible/group_vars/*
+!/ansible/group_vars/*.example.yml
 
 # Private operational documentation
 /docs/private/
-/ansible/group_vars/vps.yml
+
+# Machine-specific backup policies
+/backup/policies/*
+!/backup/policies/*/
+/backup/policies/*/*
+!/backup/policies/*/*.example.txt

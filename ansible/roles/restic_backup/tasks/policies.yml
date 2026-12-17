@@ -1,0 +1,22 @@
+---
+- name: Deploy backup inclusion policies
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/../{{ item.include_file }}"
+    dest: "{{ restic_backup_config_dir }}/{{ item.name }}.include"
+    owner: root
+    group: root
+    mode: '0644'
+  loop: "{{ restic_backup_jobs }}"
+  loop_control:
+    label: "{{ item.name }}"
+
+- name: Deploy backup exclusion policies
+  ansible.builtin.copy:
+    src: "{{ playbook_dir }}/../{{ item.exclude_file }}"
+    dest: "{{ restic_backup_config_dir }}/{{ item.name }}.exclude"
+    owner: root
+    group: root
+    mode: '0644'
+  loop: "{{ restic_backup_jobs }}"
+  loop_control:
+    label: "{{ item.name }}"

@@ -1,0 +1,36 @@
+#!/usr/bin/bash
+set -euo pipefail
+
+{% if item.required_mount is defined %}
+# Trigger the automount before validating the underlying filesystem.
+stat -- {{ (item.required_mount.path ~ '/.') | quote }} >/dev/null
+
+# Refuse to run unless the expected storage is mounted.
+mount_source="$(findmnt -rn \
+    -M {{ item.required_mount.path | quote }} \
+    -t {{ item.required_mount.fstype | quote }} \
+    -o SOURCE || true)"
+
+if [[ "$mount_source" != {{ item.required_mount.source | quote }} ]]; then
+    echo "ERROR: Expected backup storage is not mounted." >&2
+    exit 1
+fi
+{% endif %}
+
+{% if item.backend == 's3' %}
+AWS_ACCESS_KEY_ID="$(cat "$CREDENTIALS_DIRECTORY/{{ item.access_key_credential }}")"
+AWS_SECRET_ACCESS_KEY="$(cat "$CREDENTIALS_DIRECTORY/{{ item.secret_key_credential }}")"
+
+export AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY
+{% endif %}
+
+exec {{ restic_backup_binary | quote }} \
+    --repo {{ item.repository | quote }} \
+    --password-file "$CREDENTIALS_DIRECTORY/{{ item.password_credential }}" \
+    backup \
+    --files-from {{ (restic_backup_config_dir ~ '/' ~ item.name ~ '.include') | quote }} \
+    --exclude-file {{ (restic_backup_config_dir ~ '/' ~ item.name ~ '.exclude') | quote }} \
+{% for tag in item.tags | default([]) %}
+    --tag {{ tag | quote }} \
+{% endfor %}
+    --verbose

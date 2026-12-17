@@ -1,0 +1,12 @@
+---
+- name: Deploy backup execution scripts
+  ansible.builtin.template:
+    src: backup.sh.j2
+    dest: "{{ restic_backup_script_dir }}/{{ item.name }}.sh"
+    owner: root
+    group: root
+    mode: '0755'
+    validate: '/usr/bin/bash -n %s'
+  loop: "{{ restic_backup_jobs }}"
+  loop_control:
+    label: "{{ item.name }}"

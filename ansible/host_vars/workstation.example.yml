@@ -1,0 +1,31 @@
+---
+restic_backup_user: backupuser
+
+restic_backup_jobs:
+  - name: local
+    repository: /mnt/backup/restic/workstation
+    backend: local
+    password_credential: restic-local-password
+    include_file: backup/policies/workstation/include.txt
+    exclude_file: backup/policies/workstation/exclude.txt
+    required_mount:
+      path: /mnt/backup
+      source: "nas.example.com:/backups"
+      fstype: nfs4
+    tags:
+      - workstation
+    schedule: "*-*-* 04:00:00"
+    timer_enabled: false
+
+  - name: offsite
+    repository: s3:https://s3.example.com/example-bucket/workstation
+    backend: s3
+    password_credential: restic-offsite-password
+    access_key_credential: restic-b2-key-id
+    secret_key_credential: restic-b2-application-key
+    include_file: backup/policies/workstation/include.txt
+    exclude_file: backup/policies/workstation/exclude.txt
+    tags:
+      - workstation
+    schedule: "*-*-* 04:30:00"
+    timer_enabled: false
