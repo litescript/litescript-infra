@@ -272,10 +272,10 @@ The initial workstation deployment has successfully demonstrated:
 - Full repository integrity verification.
 - Restoration of critical documents and infrastructure state.
 - Independent credential recovery.
-- Unattended local repository authentication.
+- Unattended local and off-site repository authentication.
 - Successful execution of an Ansible-managed backup service.
 
-Local backup scheduling is configured. Off-site scheduling remains pending provider access resolution.
+Scheduled local and off-site backup execution has been successfully verified.
 
 Retention management, backup monitoring, deletion resistance, and application-consistent backups remain under development.
 
@@ -349,8 +349,8 @@ This project is under active development.
 - [x] Reusable Ansible backup role
 - [x] Successful local backup service execution
 - [x] Local backup timer configuration
-- [ ] Scheduled backup execution verification
-- [ ] Off-site backup automation
+- [x] Scheduled backup execution verification
+- [x] Off-site backup automation
 - [ ] Automated retention and pruning
 - [ ] Backup deletion resistance
 - [ ] Application-consistent data backups
