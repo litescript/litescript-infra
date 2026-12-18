@@ -75,14 +75,14 @@ Requirements vary according to the infrastructure components being deployed.
 
 - Restic
 - systemd with encrypted credential support
+- Bash and required system utilities, including `flock`
 - Accessible backup repositories
 - Appropriate storage credentials
 - Host and TPM support where TPM-bound credential encryption is used
 
 ## Environment Configuration
 
-For a new checkout, create local configuration files from the
-provided examples as applicable.
+For a new checkout, create local configuration files from the provided examples as applicable.
 
 ### Base Configuration
 
@@ -114,19 +114,19 @@ cp backup/policies/workstation/include.example.txt backup/policies/workstation/i
 cp backup/policies/workstation/exclude.example.txt backup/policies/workstation/exclude.txt
 ```
 
-Customize the host configuration, repository destinations, execution
-user, credential references, and backup policies for the target
-environment.
+Customize the host configuration, repository destinations, execution user, credential references, and backup policies for the target environment.
 
-The host configuration filename must correspond to the inventory
-hostname.
+The host configuration filename must correspond to the inventory hostname.
 
-Backup repositories and encrypted systemd credentials must be
-initialized separately before executing backup jobs.
+Backup repositories and encrypted systemd credentials must be initialized separately before executing backup jobs.
 
-Backup timers are disabled by default in the example configuration.
-Enable them only after verifying successful backup execution and
-restoration.
+Backup, retention, and pruning timers are disabled by default in the example configuration.
+
+Enable backup timers only after verifying successful backup execution and restoration.
+
+Retention and pruning default to dry-run execution unless destructive operations are explicitly authorized. Review the proposed retention policy and verify maintenance behavior before enabling destructive execution.
+
+Scheduling and deletion authorization are independently configurable.
 
 ### Ansible Dependencies
 
@@ -138,14 +138,11 @@ ansible-galaxy collection install -r ansible/requirements.yml
 
 ### Configuration Privacy
 
-Host variables, group variables, and machine-specific backup policies
-are excluded from version control by default. Only explicitly named
-example files are intended for public distribution.
+Host variables, group variables, and machine-specific backup policies are excluded from version control by default. Only explicitly named example files are intended for public distribution.
 
 Customize all applicable configuration files before deployment.
 
-Do not overwrite existing local configuration when updating the
-repository.
+Do not overwrite existing local configuration when updating the repository.
 
 ## Provisioning
 
@@ -205,7 +202,17 @@ ansible-playbook -i inventory.ini site.yml \
     --limit workstations --ask-become-pass
 ```
 
+Preview proposed configuration changes where supported:
+
+```bash
+ansible-playbook -i inventory.ini site.yml \
+    --limit workstations --ask-become-pass \
+    --check --diff
+```
+
 Configuration tasks should be idempotent wherever possible. Repeated execution against a correctly configured host should produce no unnecessary changes.
+
+Successful configuration management execution should be followed by independent verification of the resulting system state.
 
 ## Managed Infrastructure
 
@@ -244,6 +251,9 @@ The backup architecture uses Restic to maintain encrypted, deduplicated reposito
 - Encrypted systemd credentials for unattended authentication.
 - Host-and-TPM-bound credential encryption where supported.
 - Storage mount validation to prevent unintended local writes.
+- Declarative snapshot retention and repository pruning policies.
+- Explicit authorization of destructive maintenance operations.
+- Per-job execution locking.
 - Explicit service exit status and journal-based execution records.
 - Independently maintained recovery credentials.
 
@@ -255,9 +265,39 @@ Ansible deploys backup policies, execution scripts, systemd services, and timers
 
 Systemd manages scheduling, runtime credential delivery, execution, and logging.
 
-Restic manages repository encryption, deduplication, snapshots, integrity verification, and restoration.
+Restic manages repository encryption, deduplication, snapshots, retention, pruning, integrity verification, and restoration.
 
 Local and off-site jobs are independent so that failure of one storage destination does not inherently prevent protection through another.
+
+### Repository Lifecycle Management
+
+The backup role supports independently configurable backup, retention, and pruning schedules using persistent systemd timers.
+
+- **Backup:** Creates encrypted, deduplicated snapshots.
+- **Retention:** Applies tag-scoped daily, weekly, monthly, and yearly snapshot retention policies.
+- **Pruning:** Reclaims repository storage occupied by unreferenced data.
+
+Retention and pruning have independent scheduling and deletion authorization controls. Destructive operations default to dry-run mode unless explicitly authorized.
+
+Operations targeting the same configured backup job are serialized using `flock`, preventing overlapping backup, retention, and pruning processes managed by the role.
+
+Execution locks are released when their associated processes terminate. Lock acquisition is subject to a bounded timeout.
+
+Lock directory creation is persisted across reboots using systemd-tmpfiles.
+
+Calendar expressions are validated using `systemd-analyze calendar` before deployment, including during Ansible check-mode execution.
+
+### Maintenance Safety
+
+Scheduling is not authorization.
+
+Enabling a maintenance timer does not implicitly authorize snapshot deletion or repository pruning.
+
+The public example configuration disables maintenance timers and destructive operations by default. Operators must explicitly authorize these actions after reviewing the applicable retention and recovery requirements.
+
+Retention policies use explicit snapshot tags to limit their scope. Pruning operates across the repository and reclaims data no longer referenced by retained snapshots.
+
+The initial workstation deployment uses live local retention and pruning, while off-site maintenance remains in dry-run mode pending review of object storage lifecycle and recovery policies.
 
 ### Verification
 
@@ -273,11 +313,28 @@ The initial workstation deployment has successfully demonstrated:
 - Restoration of critical documents and infrastructure state.
 - Independent credential recovery.
 - Unattended local and off-site repository authentication.
-- Successful execution of an Ansible-managed backup service.
+- Successful execution of Ansible-managed backup services.
+- Unattended scheduled local and off-site backup execution.
+- Retention and pruning dry-run execution.
+- Explicit deletion authorization enforcement.
+- Local snapshot expiration and repository pruning.
+- Post-maintenance repository integrity verification.
+- Execution lock contention and timeout testing.
+- Independent timer state and schedule verification.
+- Idempotent deployment.
 
-Scheduled local and off-site backup execution has been successfully verified.
+Scheduled retention and pruning are configured and enabled in the initial workstation deployment. Manual maintenance execution has been verified; unattended maintenance execution remains pending verification.
 
-Retention management, backup monitoring, deletion resistance, and application-consistent backups remain under development.
+### Current Limitations
+
+- Persistent timers may trigger missed operations following downtime.
+- Execution locks prevent simultaneous role-managed operations within a job but do not guarantee their ordering.
+- Independently invoked Restic commands do not acquire the role's external execution locks.
+- Separate backup jobs are expected to target distinct repositories.
+- Removing a job from configuration does not currently remove its previously deployed services and timers.
+- Off-site destructive maintenance remains disabled pending review of object storage lifecycle and recovery policies.
+- Automated repository integrity checks and backup execution monitoring remain under development.
+- Application-consistent backups and full disaster recovery exercises remain under development.
 
 ## Security
 
@@ -289,6 +346,7 @@ Retention management, backup monitoring, deletion resistance, and application-co
 - Use dedicated service identities where practical.
 - Avoid persistent plaintext credentials.
 - Validate storage prerequisites before executing backups.
+- Require explicit authorization for destructive maintenance.
 - Maintain secure backups of local configuration and infrastructure state.
 - Maintain independent access to recovery credentials.
 - Keep sensitive operational documentation outside public version control.
@@ -347,11 +405,21 @@ This project is under active development.
 - [x] Independent recovery credential storage
 - [x] TPM-bound systemd credential delivery
 - [x] Reusable Ansible backup role
-- [x] Successful local backup service execution
-- [x] Local backup timer configuration
+- [x] Successful local and off-site backup service execution
+- [x] Local and off-site backup timer configuration
 - [x] Scheduled backup execution verification
-- [x] Off-site backup automation
-- [ ] Automated retention and pruning
+- [x] Declarative retention and pruning policies
+- [x] Explicit destructive operation authorization
+- [x] Per-job execution locking
+- [x] Execution lock contention and timeout testing
+- [x] Calendar expression validation
+- [x] Manual retention and pruning verification
+- [x] Post-maintenance integrity verification
+- [x] Automated retention and pruning scheduling
+- [x] Independent maintenance timer verification
+- [ ] Unattended retention and pruning verification
+- [ ] Automated repository integrity checks
+- [ ] Off-site destructive maintenance authorization
 - [ ] Backup deletion resistance
 - [ ] Application-consistent data backups
 - [ ] Infrastructure-wide backup coverage

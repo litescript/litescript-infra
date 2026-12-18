@@ -1,6 +1,14 @@
 #!/usr/bin/bash
 set -euo pipefail
 
+# Serialize operations targeting the same backup job.
+exec 9>/run/lock/restic-backup/{{ item.name }}.lock
+
+if ! flock --exclusive --timeout 300 9; then
+    echo "ERROR: Timed out waiting for backup execution lock." >&2
+    exit 1
+fi
+
 {% if item.required_mount is defined %}
 # Trigger the automount before validating the underlying filesystem.
 stat -- {{ (item.required_mount.path ~ '/.') | quote }} >/dev/null

@@ -1,0 +1,11 @@
+[Unit]
+Description=Scheduled Restic {{ maintenance_operation }} - {{ item.name }}
+
+[Timer]
+OnCalendar={{ maintenance_policy.schedule }}
+Persistent=true
+AccuracySec=1min
+Unit=restic-backup-{{ item.name }}-{{ maintenance_operation }}.service
+
+[Install]
+WantedBy=timers.target

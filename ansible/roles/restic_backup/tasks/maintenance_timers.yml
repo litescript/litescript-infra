@@ -1,0 +1,55 @@
+---
+- name: Deploy retention systemd timers
+  ansible.builtin.template:
+    src: maintenance.timer.j2
+    dest: "/etc/systemd/system/restic-backup-{{ item.name }}-forget.timer"
+    owner: root
+    group: root
+    mode: '0644'
+  vars:
+    maintenance_operation: forget
+    maintenance_policy: "{{ item.retention }}"
+  loop: "{{ restic_backup_jobs }}"
+  loop_control:
+    label: "{{ item.name }}"
+  when: item.retention is defined
+  notify: Reload systemd
+
+- name: Deploy pruning systemd timers
+  ansible.builtin.template:
+    src: maintenance.timer.j2
+    dest: "/etc/systemd/system/restic-backup-{{ item.name }}-prune.timer"
+    owner: root
+    group: root
+    mode: '0644'
+  vars:
+    maintenance_operation: prune
+    maintenance_policy: "{{ item.prune }}"
+  loop: "{{ restic_backup_jobs }}"
+  loop_control:
+    label: "{{ item.name }}"
+  when: item.prune is defined
+  notify: Reload systemd
+
+- name: Apply pending systemd changes
+  ansible.builtin.meta: flush_handlers
+
+- name: Manage retention systemd timer state
+  ansible.builtin.systemd_service:
+    name: "restic-backup-{{ item.name }}-forget.timer"
+    enabled: "{{ item.retention.timer_enabled }}"
+    state: "{{ 'started' if item.retention.timer_enabled else 'stopped' }}"
+  loop: "{{ restic_backup_jobs }}"
+  loop_control:
+    label: "{{ item.name }}"
+  when: item.retention is defined
+
+- name: Manage pruning systemd timer state
+  ansible.builtin.systemd_service:
+    name: "restic-backup-{{ item.name }}-prune.timer"
+    enabled: "{{ item.prune.timer_enabled }}"
+    state: "{{ 'started' if item.prune.timer_enabled else 'stopped' }}"
+  loop: "{{ restic_backup_jobs }}"
+  loop_control:
+    label: "{{ item.name }}"
+  when: item.prune is defined

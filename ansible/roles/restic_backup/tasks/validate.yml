@@ -33,3 +33,88 @@
   loop_control:
     label: "{{ item.name }}"
   when: item.backend == 's3'
+
+- name: Validate backup retention policies
+  ansible.builtin.assert:
+    that:
+      - item.retention is mapping
+      - item.retention.keep_daily is integer
+      - item.retention.keep_weekly is integer
+      - item.retention.keep_monthly is integer
+      - item.retention.keep_yearly is integer
+      - item.retention.keep_daily > 0
+      - item.retention.keep_weekly > 0
+      - item.retention.keep_monthly > 0
+      - item.retention.keep_yearly > 0
+      - item.retention.tags is defined
+      - item.retention.tags is sequence
+      - item.retention.tags is not string
+      - item.retention.tags is not mapping
+      - item.retention.tags | length > 0
+      - item.retention.tags | reject('string') | list | length == 0
+      - item.retention.tags | select('match', '^[a-zA-Z0-9][a-zA-Z0-9_-]*$') | list | length == item.retention.tags | length
+      - (item.retention.allow_delete | default(false)) is boolean
+      - item.retention.schedule is defined
+      - item.retention.schedule is string
+      - item.retention.schedule | trim | length > 0
+      - item.retention.timer_enabled is defined
+      - item.retention.timer_enabled is boolean
+    fail_msg: "Invalid retention policy for backup job {{ item.name }}"
+  loop: "{{ restic_backup_jobs }}"
+  loop_control:
+    label: "{{ item.name }}"
+  when: item.retention is defined
+
+- name: Validate backup pruning policies
+  ansible.builtin.assert:
+    that:
+      - item.prune is mapping
+      - (item.prune.allow_delete | default(false)) is boolean
+      - item.prune.schedule is defined
+      - item.prune.schedule is string
+      - item.prune.schedule | trim | length > 0
+      - item.prune.timer_enabled is defined
+      - item.prune.timer_enabled is boolean
+    fail_msg: "Invalid pruning policy for backup job {{ item.name }}"
+  loop: "{{ restic_backup_jobs }}"
+  loop_control:
+    label: "{{ item.name }}"
+  when: item.prune is defined
+
+- name: Validate backup calendar expressions
+  ansible.builtin.command:
+    argv:
+      - systemd-analyze
+      - calendar
+      - "{{ item.schedule }}"
+  changed_when: false
+  check_mode: false
+  loop: "{{ restic_backup_jobs }}"
+  loop_control:
+    label: "{{ item.name }}"
+
+- name: Validate retention calendar expressions
+  ansible.builtin.command:
+    argv:
+      - systemd-analyze
+      - calendar
+      - "{{ item.retention.schedule }}"
+  changed_when: false
+  check_mode: false
+  loop: "{{ restic_backup_jobs }}"
+  loop_control:
+    label: "{{ item.name }}"
+  when: item.retention is defined
+
+- name: Validate pruning calendar expressions
+  ansible.builtin.command:
+    argv:
+      - systemd-analyze
+      - calendar
+      - "{{ item.prune.schedule }}"
+  changed_when: false
+  check_mode: false
+  loop: "{{ restic_backup_jobs }}"
+  loop_control:
+    label: "{{ item.name }}"
+  when: item.prune is defined

@@ -1,0 +1,29 @@
+---
+- name: Deploy pruning execution scripts
+  ansible.builtin.template:
+    src: prune.sh.j2
+    dest: "{{ restic_backup_script_dir }}/{{ item.name }}-prune.sh"
+    owner: root
+    group: root
+    mode: '0755'
+    validate: "/usr/bin/bash -n %s"
+  loop: "{{ restic_backup_jobs }}"
+  loop_control:
+    label: "{{ item.name }}"
+  when: item.prune is defined
+
+- name: Deploy pruning systemd services
+  ansible.builtin.template:
+    src: prune.service.j2
+    dest: "/etc/systemd/system/restic-backup-{{ item.name }}-prune.service"
+    owner: root
+    group: root
+    mode: '0644'
+  loop: "{{ restic_backup_jobs }}"
+  loop_control:
+    label: "{{ item.name }}"
+  when: item.prune is defined
+  notify: Reload systemd
+
+- name: Apply pending systemd changes
+  ansible.builtin.meta: flush_handlers

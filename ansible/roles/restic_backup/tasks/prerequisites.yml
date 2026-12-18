@@ -22,3 +22,20 @@
   loop:
     - "{{ restic_backup_config_dir }}"
     - "{{ restic_backup_script_dir }}"
+
+- name: Create backup execution lock directory
+  ansible.builtin.file:
+    path: /run/lock/restic-backup
+    state: directory
+    owner: "{{ restic_backup_user }}"
+    group: root
+    mode: '0750'
+
+- name: Configure persistent backup lock directory creation
+  ansible.builtin.copy:
+    dest: /etc/tmpfiles.d/restic-backup.conf
+    owner: root
+    group: root
+    mode: '0644'
+    content: |
+      d /run/lock/restic-backup 0750 {{ restic_backup_user }} root -

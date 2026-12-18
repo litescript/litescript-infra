@@ -1,0 +1,29 @@
+---
+- name: Deploy retention execution scripts
+  ansible.builtin.template:
+    src: forget.sh.j2
+    dest: "{{ restic_backup_script_dir }}/{{ item.name }}-forget.sh"
+    owner: root
+    group: root
+    mode: '0755'
+    validate: "/usr/bin/bash -n %s"
+  loop: "{{ restic_backup_jobs }}"
+  loop_control:
+    label: "{{ item.name }}"
+  when: item.retention is defined
+
+- name: Deploy retention systemd services
+  ansible.builtin.template:
+    src: forget.service.j2
+    dest: "/etc/systemd/system/restic-backup-{{ item.name }}-forget.service"
+    owner: root
+    group: root
+    mode: '0644'
+  loop: "{{ restic_backup_jobs }}"
+  loop_control:
+    label: "{{ item.name }}"
+  when: item.retention is defined
+  notify: Reload systemd
+
+- name: Apply pending systemd changes
+  ansible.builtin.meta: flush_handlers

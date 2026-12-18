@@ -16,6 +16,20 @@ restic_backup_jobs:
       - workstation
     schedule: "*-*-* 04:00:00"
     timer_enabled: false
+    retention:
+      keep_daily: 14
+      keep_weekly: 8
+      keep_monthly: 12
+      keep_yearly: 2
+      tags:
+        - workstation
+      allow_delete: false
+      schedule: "Sun *-*-* 06:00:00"
+      timer_enabled: false
+    prune:
+      allow_delete: false
+      schedule: "Sun *-*-01..07 07:00:00"
+      timer_enabled: false
 
   - name: offsite
     repository: s3:https://s3.example.com/example-bucket/workstation
@@ -29,3 +43,17 @@ restic_backup_jobs:
       - workstation
     schedule: "*-*-* 04:30:00"
     timer_enabled: false
+    retention:
+      keep_daily: 14
+      keep_weekly: 8
+      keep_monthly: 12
+      keep_yearly: 3
+      tags:
+        - workstation
+      allow_delete: false
+      schedule: "Sun *-*-* 06:30:00"
+      timer_enabled: false
+    prune:
+      allow_delete: false
+      schedule: "Sun *-*-01..07 07:30:00"
+      timer_enabled: false

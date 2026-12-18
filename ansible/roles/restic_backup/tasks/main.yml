@@ -18,3 +18,12 @@
 
 - name: Deploy backup timers
   ansible.builtin.import_tasks: timers.yml
+
+- name: Configure backup retention
+  ansible.builtin.import_tasks: retention.yml
+
+- name: Configure backup pruning
+  ansible.builtin.import_tasks: pruning.yml
+
+- name: Configure backup maintenance timers
+  ansible.builtin.import_tasks: maintenance_timers.yml
