@@ -31,7 +31,7 @@ A declared intention is not evidence of a successful outcome.
 ## Repository Structure
 
 ```text
-litescript-infra/
+ls-infra/
 ├── tofu/       # Infrastructure provisioning
 ├── ansible/    # Configuration management
 ├── backup/     # Backup policy definitions
